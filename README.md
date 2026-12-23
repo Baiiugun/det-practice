@@ -21,3 +21,5 @@ Fill in the Blanks 难度对应套号为 Super Easy 1–25、Easy 26–41、Medi
 看图写作和写作样本的前台批改与后台共用修改稿、点评和评分，批改结果仅老师登录后可见，学生原稿会保留。[看图写作批改](https://baiiugun.github.io/det-practice/wp.html?teacher=1) · [写作样本批改](https://baiiugun.github.io/det-practice/ws.html?teacher=1) · [写作样本作答记录](https://baiiugun.github.io/det-practice/作答记录-老师登录版本.html?task=WS)
 
 站点由增量构建脚本从发布基线与离线题库生成。练习链接可在题号前加 `#` 后直接打开。
+
+维护者可查看[发布与验收说明](AGENTS.md)。在仓库根目录运行 `node --test tests/*.test.mjs` 即可离线检查题库、图片与老师端映射（Node.js 22+，无需安装依赖）。
