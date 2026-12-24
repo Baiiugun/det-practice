@@ -1,0 +1,50 @@
+dialog.det-auth, dialog.det-manager {
+  box-sizing: border-box;
+  width: min(420px, 94vw);
+  padding: 26px;
+  border: 1px solid #dbe4ee;
+  border-radius: 16px;
+  background: #fff;
+  color: #172838;
+  font: 15px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  box-shadow: 0 22px 80px #10294226;
+  margin: auto;
+  text-align: left;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.det-auth::backdrop, .det-manager::backdrop { background: #e9f1faee; backdrop-filter: blur(8px); }
+.det-auth [hidden], .det-manager [hidden] { display: none !important; }
+.det-auth h1, .det-manager h2 { margin: 0 0 10px; font-size: 21px; color: #132e49; }
+.det-auth p, .det-manager p { margin: 6px 0 14px; color: #495c71; font-size: 14px; }
+.det-auth label, .det-manager label { display: block; font-weight: 600; }
+.det-auth input, .det-manager input:not([type=checkbox]), .det-manager select {
+  display: block; width: 100%; box-sizing: border-box; color: #132e49; background: #fff;
+  margin: 6px 0 12px; border-radius: 8px; border: 1px solid #bbcadd; padding: 10px; font-size: 16px;
+}
+.det-auth button, .det-manager button, .det-device button {
+  background: #fff; color: #285280; border: 1px solid #cddaea; border-radius: 8px;
+  cursor: pointer; padding: 8px 13px; font: inherit;
+}
+.det-auth button.det-primary, .det-manager button.det-primary { background: #165fb1; color: white; border-color: #165fb1; }
+.det-auth button { width: 100%; font-weight: 600; }
+.det-auth button:disabled, .det-manager button:disabled { opacity: .6; cursor: wait; }
+.det-auth nav, .det-manager .det-row, .det-device { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.det-auth nav { justify-content: space-between; font-size: 14px; margin-top: 12px; }
+.det-auth a, .det-device a { color: #175a9e; text-decoration: none; }
+.det-auth [role=status], .det-manager [role=status] { margin: 12px 0; color: #495c71; font-size: 14px; }
+.det-device { padding: 6px 16px; background: #eef5fd; font-size: 13px; color: #183b61; }
+.det-device span { margin-left: auto; font-weight: bold; }
+.det-device button { padding: 4px 10px; }
+dialog.det-manager { width: min(660px, 96vw); padding: 20px; }
+.det-manager .det-row > label { flex: 1 1 190px; }
+.det-manager h2 { flex: 1; margin: 0; }
+.det-manager fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.det-manager section { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid #dde5ed; }
+.det-manager summary { cursor: pointer; margin: 12px 0; font-weight: 600; }
+.det-manager output { display: block; font-size: 17px; font-weight: 600; word-break: break-word; letter-spacing: .04em; }
+.det-manager .det-code { background: #edf6ff; padding: 14px; border-radius: 10px; margin-top: 12px; }
+.det-manager .det-records { max-height: 32vh; overflow-y: auto; margin-bottom: 10px; }
+.det-manager .det-records label { font-size: 14px; font-weight: 400; padding: 7px 0; border-bottom: 1px solid #e9eef6; overflow-wrap: anywhere; }
+.det-manager .det-records input { vertical-align: middle; margin-right: 8px; }
+.det-manager [role=alert] { color: #b42318; margin: 10px 0; }
