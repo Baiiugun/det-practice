@@ -8,6 +8,7 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('all seven practice pages enter through the binding check before their timers start', () => {
   for (const page of ['fb', 'rc', 'ir', 'ir-custom', 'iw', 'wp', 'ws']) {
     const html = read(page + '.html');
+    assert.match(html.slice(0, 1024), /<meta charset="utf-8">/i, page);
     assert.ok(html.includes('<script src="student-access.js">'), page);
     assert.ok(html.includes('const SB = await buildSync();'), page);
     assert.ok(html.includes('await DetAccess.enter(api, teacherPreview)'), page);
