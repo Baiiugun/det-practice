@@ -1,3 +1,13 @@
+// Keep the single-use value out of HTTP request targets and link previews.
+function detInviteURL(code, pageURL) {
+  if (typeof code !== 'string' || !/^[0-9A-F]{24}$/.test(code)) throw new Error('invalid_code');
+  const base = new URL(pageURL);
+  if (base.protocol !== 'https:') throw new Error('https_required');
+  const url = new URL('fb.html?join=1', base);
+  url.hash = 'bind=' + code;
+  return url.href;
+}
+
 // The database checks the existing teacher policy for every operation.
 function setupDetManager(client) {
   const dialog = document.createElement('dialog');
@@ -26,9 +36,11 @@ function setupDetManager(client) {
         </div>
         <div class="det-code" hidden>
           <strong></strong>
-          <output></output>
+          <textarea id="det-url" aria-label="学生专属链接" readonly rows="3" spellcheck="false" autocomplete="off"></textarea>
+          <button id="det-copy" class="det-primary" type="button">复制学生专属链接</button>
+          <button id="det-manual" type="button" aria-controls="det-raw" aria-expanded="false">显示备用码</button>
+          <output id="det-raw" hidden></output>
           <p></p>
-          <button id="det-copy">复制练习码</button>
         </div>
         <details>
           <summary>核对并关联历史记录</summary>
@@ -49,6 +61,10 @@ function setupDetManager(client) {
   const select = get('#det-students');
   const records = get('.det-records');
   const issued = get('.det-code');
+  const link = get('#det-url');
+  const copyLink = get('#det-copy');
+  const manual = get('#det-manual');
+  const raw = get('#det-raw');
   const message = get('[role=status]');
   const error = get('[role=alert]');
   let students = [];
@@ -90,8 +106,12 @@ function setupDetManager(client) {
   }
   function clearCode() {
     issued.hidden = true;
-    get('output').textContent = '';
-    get('#det-copy').textContent = '复制练习码';
+    link.value = '';
+    raw.textContent = '';
+    raw.hidden = true;
+    manual.textContent = '显示备用码';
+    manual.setAttribute('aria-expanded', 'false');
+    copyLink.textContent = '复制学生专属链接';
   }
   function clearRecords() {
     offset = 0;
@@ -121,11 +141,13 @@ function setupDetManager(client) {
     const result = await invoke(action, data);
     name.value = '';
     await refresh(result.name);
-    issued.hidden = false;
-    get('.det-code strong').textContent = result.name + ' 的一次性练习码';
-    get('output').textContent = result.code.match(/.{4}/g).join('-');
-    get('.det-code p').textContent = '请单独发给本人。有效期至 ' +
+    link.value = detInviteURL(result.code, location.href);
+    get('.det-code strong').textContent = result.name + ' 的专属绑定链接';
+    raw.textContent = result.code.match(/.{4}/g).join('-');
+    get('.det-code p').textContent = '仅私发给本人。链接与备用码共用一次绑定机会，有效期至 ' +
       new Date(result.until).toLocaleString() + '。关闭后无法再次查看。';
+    issued.hidden = false;
+    issued.scrollIntoView({ block: 'nearest' });
   }
   get('form').onsubmit = event => {
     event.preventDefault();
@@ -146,12 +168,23 @@ function setupDetManager(client) {
       });
     }
   };
-  get('#det-copy').onclick = async () => {
+  manual.onclick = () => {
+    raw.hidden = !raw.hidden;
+    manual.textContent = raw.hidden ? '显示备用码' : '收起备用码';
+    manual.setAttribute('aria-expanded', String(!raw.hidden));
+  };
+  link.onclick = () => link.select();
+  copyLink.onclick = async () => {
+    const url = link.value;
+    if (!url) return;
     try {
-      await navigator.clipboard.writeText(get('output').textContent);
-      get('#det-copy').textContent = '已复制';
+      await navigator.clipboard.writeText(url);
+      if (link.value === url) copyLink.textContent = '已复制完整链接';
     } catch {
-      get('#det-copy').textContent = '请选中上方练习码手动复制';
+      if (link.value !== url) return;
+      link.focus();
+      link.select();
+      copyLink.textContent = '请手动复制上方完整链接';
     }
   };
 

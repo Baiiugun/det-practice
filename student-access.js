@@ -2,6 +2,15 @@
 const DetAccess = (() => {
   const key = 'det-practice.device.v1';
 
+  function takeInvite(href, replace) {
+    const url = new URL(href);
+    if (url.searchParams.get('join') !== '1') return null;
+    const match = /^#bind=([0-9a-f]{24})$/i.exec(url.hash);
+    // Do not persist the code in the address bar, history state or local storage.
+    replace(url.pathname);
+    return match ? match[1].toUpperCase() : '';
+  }
+
   function randomSession() {
     return Array.from(crypto.getRandomValues(new Uint8Array(32)),
       n => n.toString(16).padStart(2, '0')).join('');
@@ -12,6 +21,7 @@ const DetAccess = (() => {
       return { id: 'teacher-view', name: '', call: async () => { throw new Error('teacher_view'); } };
     }
 
+    let invite = takeInvite(location.href, path => history.replaceState(null, '', path));
     const dialog = document.createElement('dialog');
     dialog.className = 'det-auth';
     dialog.dataset.novocab = '1';
@@ -19,7 +29,7 @@ const DetAccess = (() => {
     dialog.innerHTML = `
       <form autocomplete="off">
         <h1 id="det-title">绑定个人练习码</h1>
-        <p>粘贴老师发给你的一次性练习码。绑定成功后，本浏览器会记住你的身份。</p>
+        <p>有专属链接？请直接在常用浏览器打开。也可以在这里输入老师发给你的备用码。</p>
         <label for="det-code">个人练习码</label>
         <input id="det-code" autocomplete="off" autocapitalize="characters"
           spellcheck="false" maxlength="48" required placeholder="24 位字母和数字">
@@ -46,11 +56,23 @@ const DetAccess = (() => {
     });
 
     function showForm(text) {
+      // A preview or a newly opened tab must never redeem an invitation.
+      if (invite) {
+        dialog.querySelector('h1').textContent = '绑定这台设备';
+        dialog.querySelector('p').textContent = '请确认这是老师私发给你的链接。在自己的常用浏览器绑定后，登录可保持 90 天。';
+        dialog.querySelector('p').className = 'det-invite-note';
+        dialog.querySelector('label').hidden = true;
+        code.hidden = code.disabled = true;
+        submit.textContent = '确认绑定，进入练习目录';
+        text = '链接仅可使用一次。请勿使用无痕窗口或公共设备。';
+      } else if (invite === '') {
+        text = '链接不完整，请重新打开老师发来的完整链接。也可以使用备用码。';
+      }
       message.textContent = text;
       retry.hidden = true;
       form.hidden = false;
       submit.disabled = false;
-      code.focus();
+      if (!invite) code.focus();
     }
 
     async function identify() {
@@ -63,14 +85,22 @@ const DetAccess = (() => {
       }
       if (session) {
         try {
-          return await request('me');
+          const active = await request('me');
+          if (invite !== null) {
+            invite = null;
+            message.textContent = '此浏览器已绑定 ' + active.name + '，新链接未使用。如需换账号，请先在练习页退出原账号，再打开原链接。';
+            const go = dialog.querySelector('nav a');
+            go.textContent = '继续使用 ' + active.name;
+            return;
+          }
+          return active;
         } catch (error) {
           if (!error.message.includes('session_expired')) {
             message.textContent = '暂时无法验证设备，请检查网络后重试。';
             retry.hidden = false;
             return;
           }
-          localStorage.removeItem(key);
+          if (localStorage.getItem(key) === session) localStorage.removeItem(key);
           showForm('设备授权已过期或已撤销，请向老师索取新码。');
         }
       } else {
@@ -81,7 +111,7 @@ const DetAccess = (() => {
         form.onsubmit = async event => {
           event.preventDefault();
           if (submit.disabled) return;
-          const value = code.value.replace(/[\s-]/g, '').toUpperCase();
+          const value = invite || code.value.replace(/[\s-]/g, '').toUpperCase();
           if (!/^[0-9A-F]{24}$/.test(value)) {
             showForm('请检查练习码，完整粘贴全部 24 位。');
             return;
@@ -89,18 +119,39 @@ const DetAccess = (() => {
           submit.disabled = true;
           message.textContent = '正在绑定…';
           try {
+            if (localStorage.getItem(key)) {
+              message.textContent = '此浏览器已在其他页面绑定，请刷新后确认账号。';
+              retry.hidden = false;
+              return;
+            }
             session = randomSession();
             // Save before sending so a lost response is recoverable by reloading.
             localStorage.setItem(key, session);
             const profile = await request('bind', { code: value });
             code.value = '';
+            if (invite) {
+              invite = null;
+              if (localStorage.getItem(key) !== session || !profile?.id || !profile.name) {
+                message.textContent = '绑定状态已变化，请刷新后确认。';
+                retry.hidden = false;
+                return;
+              }
+              location.replace('./');
+              return;
+            }
             resolve(profile);
           } catch (error) {
             if (error.message.includes('invalid_code')) {
               if (localStorage.getItem(key) === session) localStorage.removeItem(key);
+              if (invite) {
+                invite = null;
+                form.hidden = true;
+                message.textContent = '链接无效、已使用或已过期。已绑定请用原浏览器打开练习目录，否则请联系老师重新发码。';
+                return;
+              }
               showForm('练习码无效、已使用或已过期，请向老师确认。');
             } else {
-              message.textContent = '绑定结果暂时无法确认，请允许浏览器存储并重试连接。';
+              message.textContent = '绑定结果暂时无法确认，请允许浏览器存储并重试连接。若仍未绑定，请重新打开原链接。';
               retry.hidden = false;
             }
           }

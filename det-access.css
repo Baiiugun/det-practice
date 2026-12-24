@@ -44,6 +44,15 @@ dialog.det-manager { width: min(660px, 96vw); padding: 20px; }
 .det-manager summary { cursor: pointer; margin: 12px 0; font-weight: 600; }
 .det-manager output { display: block; font-size: 17px; font-weight: 600; word-break: break-word; letter-spacing: .04em; }
 .det-manager .det-code { background: #edf6ff; padding: 14px; border-radius: 10px; margin-top: 12px; }
+.det-manager #det-url {
+  width: 100%; display: block; box-sizing: border-box; margin: 10px 0;
+  border: 1px solid #b9d1eb; border-radius: 8px; padding: 9px 11px;
+  font: 16px/1.4 ui-monospace, monospace; color: #133c6b; background: white;
+  overflow-wrap: anywhere; resize: vertical;
+}
+.det-manager .det-code button { margin-bottom: 6px; }
+.det-manager .det-code p { margin-bottom: 0; }
+.det-auth .det-invite-note { color: #1c4e85; background: #eff6ff; padding: 12px; border-radius: 8px; }
 .det-manager .det-records { max-height: 32vh; overflow-y: auto; margin-bottom: 10px; }
 .det-manager .det-records label { font-size: 14px; font-weight: 400; padding: 7px 0; border-bottom: 1px solid #e9eef6; overflow-wrap: anywhere; }
 .det-manager .det-records input { vertical-align: middle; margin-right: 8px; }
